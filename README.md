@@ -88,6 +88,7 @@ La page `/admin` du site permet de modifier les contenus distants sans ouvrir le
 - `SHEET_WRITE_TOKEN` (facultatif) : jeton envoyé au script Google Apps Script. Si vide, `ADMIN_TOKEN` est utilisé.
 - Chaque écriture envoie au script `POST { "token": "…", "content": { settings, projects, team, testimonials, offers, stats } }`, et attend une réponse JSON `{ "ok": true }`. Le script Apps Script doit donc exposer une fonction `doPost(e)` qui vérifie le jeton puis réécrit les feuilles.
 - Le site affiche les changements après expiration du cache (5 minutes au maximum).
+- Après une modification du script Apps Script, redéployez-le en « Nouvelle version » pour garder la même URL. Si l'URL change, mettez à jour `CONTENT_URL` dans Netlify puis relancez un déploiement.
 
 Exemple minimal côté Apps Script :
 
