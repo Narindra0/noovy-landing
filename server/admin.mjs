@@ -103,7 +103,15 @@ export function createAdmin({
 
   async function readRaw() {
     const response = await fetchRemote('GET');
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) {
+      let snippet = '';
+      try {
+        snippet = (await response.text()).replace(/\s+/g, ' ').trim().slice(0, 160);
+      } catch {
+        snippet = '';
+      }
+      throw new Error(`HTTP ${response.status}${snippet ? ` — ${snippet}` : ''}`);
+    }
     const raw = await response.json();
     return sanitizeRawContent(raw);
   }
