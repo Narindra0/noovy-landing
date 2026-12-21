@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO principal -->
+    <title>Noovy — Studio digital à Antananarivo | Du design au code.</title>
+    <meta
+      name="description"
+      content="Noovy est un studio digital basé à Antananarivo (Madagascar). Design UI/UX, sites web, e-commerce et applications sur mesure pour PME, commerces, associations et agences francophones."
+    />
+    <meta name="author" content="Noovy" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0B0E1B" />
+    <!-- Domaine non encore confirmé : les balises canonical, hreflang, og:url et og:image seront ajoutées dès qu'il sera connu. -->
+
+    <!-- Favicon (placeholder vectoriel Noovy) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- Open Graph / Réseaux sociaux -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Noovy" />
+    <meta property="og:title" content="Noovy, du design au code. — Studio digital à Antananarivo" />
+    <meta
+      property="og:description"
+      content="Une seule équipe pour concevoir, designer et développer vos sites web et applications. Basé à Antananarivo, au service des PME, commerces, associations et agences francophones."
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Noovy, du design au code." />
+    <meta
+      name="twitter:description"
+      content="Studio digital basé à Antananarivo : design, développement web, contenu et conseil pour la francophonie."
+    />
+
+    <!-- Préconnexion & préchargement des polices Google Fonts (Sora, Inter, JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap"
+    />
+
+    <!-- Thème sombre immersif par défaut, préférence du visiteur conservée sans flash. -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('noovy-theme') === 'light') document.documentElement.classList.remove('dark');
+          if (localStorage.getItem('noovy-motion') === 'off') document.documentElement.dataset.motion = 'off';
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Données structurées Schema.org : Organization (coordonnées ajoutées quand elles seront confirmées) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Noovy",
+        "slogan": "Noovy, du design au code.",
+        "description": "Studio digital basé à Antananarivo (Madagascar), spécialisé en design d'interface, développement web, applications, contenu et conseil pour les PME, commerces, associations et agences francophones.",
+        "areaServed": ["MG", "FR", "RE", "MU", "BE", "CH", "CA"],
+        "knowsLanguage": ["fr", "mg", "en"]
+      }
+    </script>
+  </head>
+  <body class="bg-canvas text-ink antialiased selection:bg-indigo/15 selection:text-indigo">
+    <!--
+      Formulaire statique invisible requis par Netlify Forms pour détecter
+      les champs au moment du build sur une application React/Vite.
+    -->
+    <form
+      name="contact"
+      method="POST"
+      data-netlify="true"
+      data-netlify-honeypot="bot-field"
+      hidden
+      aria-hidden="true"
+    >
+      <input type="hidden" name="form-name" value="contact" />
+      <input type="text" name="bot-field" />
+      <input type="text" name="nom" />
+      <input type="email" name="email" />
+      <input type="tel" name="telephone" />
+      <select name="besoin">
+        <option value="Pack Lancement — Site vitrine">Pack Lancement — Site vitrine</option>
+      </select>
+      <select name="budget">
+        <option value="À définir ensemble">À définir ensemble</option>
+      </select>
+      <textarea name="message"></textarea>
+    </form>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

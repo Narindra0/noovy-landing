@@ -1,0 +1,9 @@
+node_modules/
+dist/
+artifacts/
+.env
+.env.local
+*.log
+
+# Aide locale pour une demande is-a.dev
+is-a-dev/

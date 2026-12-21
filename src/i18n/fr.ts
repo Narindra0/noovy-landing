@@ -1,0 +1,40 @@
+import type { Dictionary } from './types';
+
+export const fr: Dictionary = {
+  skipToContent: 'Aller au contenu principal',
+  nav: { services: 'Expertises', offers: 'Offres', projects: 'Réalisations', method: 'Méthode', team: 'Équipe', faq: 'FAQ', cta: 'Devis gratuit', openMenu: 'Ouvrir le menu de navigation', closeMenu: 'Fermer le menu de navigation', toggleThemeToDark: 'Activer le thème sombre', toggleThemeToLight: 'Activer le thème clair' },
+  hero: {
+    eyebrow: 'Studio digital · Antananarivo',
+    titleLine1: 'Du design',
+    titleLine2: 'au code.',
+    leadPrefix: 'Des sites qui',
+    rotatingWords: ['convertissent.', 'marquent.', 'rassurent.', 'évoluent.'],
+    subtitle: 'Votre ambition mérite mieux qu’un site ordinaire. On imagine, on design, on développe. Ensemble.',
+    primaryCta: 'Parlons de votre projet',
+    secondaryCta: 'Voir nos projets',
+    highlights: ['Devis gratuit sous 24 h', 'Design & code intégrés', '1 à 2 h de décalage avec Paris'],
+  },
+  trust: { zonesLabel: 'Nos projets prennent vie à', headline: 'Design et développement, une seule équipe', subline: 'De la première maquette à la mise en ligne. Sans intermédiaire.' },
+  services: { eyebrow: 'Expertises', title: 'Du premier pixel au dernier détail.', subtitle: 'Design, code et stratégie. Une équipe, toutes les expertises.', stackLabel: 'Les outils derrière vos idées', advisoryCta: 'Réserver 30 min en visio' },
+  offers: {
+    eyebrow: 'Offres & tarifs', title: 'De l’ambition. Pas de mauvaise surprise.', subtitle: 'Un périmètre clair, un devis détaillé. Et un prix adapté à votre projet.', pricePrefix: 'Sur devis, à partir de', currencyLabel: 'Devise d’affichage', popularBadge: 'Le plus demandé', cta: 'Choisir cette offre', note: 'Prestations sur devis. Agence partenaire ? Parlons de renfort en marque blanche.',
+    quotePreview: { eyebrow: 'Transparence', title: 'Un devis. Chaque ligne expliquée.', subtitle: 'Reçu sous 24 h après le cadrage. Votre nom de domaine et votre hébergement restent à votre nom.', sheetLabel: 'Devis indicatif', validity: 'Valable 30 jours', totalLabel: 'Total estimatif HT', scheduleLabel: 'Règlement en 3 fois', cta: 'Demander ce devis personnalisé' },
+  },
+  projects: { eyebrow: 'Réalisations', title: 'Du beau. Du concret.', subtitle: 'Des projets sur mesure, de Madagascar à la francophonie.', allFilter: 'Tous', showAllGrid: 'Voir tous les projets', showReel: 'Revenir à la galerie', prev: 'Projet précédent', next: 'Projet suivant', roleLabel: 'Rôle', resultLabel: 'Résultat', viewDetails: 'Voir le projet', modalClose: 'Fermer la fiche projet', modalContext: 'Contexte & approche', modalDeliverables: 'Livrables clés', modalStack: 'Technologies', modalCta: 'Discuter d’un projet similaire' },
+  method: { eyebrow: 'Suivi & méthode', title: 'Vous avez l’idée. On trace la route.', subtitle: 'Quatre étapes. Un interlocuteur. Zéro mauvaise surprise.', prev: 'Étape précédente', next: 'Étape suivante', deliverableLabel: 'Livrable', panelsRegionLabel: 'Étapes et suivi de projet Noovy' },
+  team: { eyebrow: 'L’équipe', title: 'Des talents. Des humains. Votre équipe.', subtitle: 'Basés à Antananarivo. Connectés à vos ambitions.' },
+  testimonials: { eyebrow: 'Témoignages', title: 'Le début de belles collaborations.', prev: 'Témoignage précédent', next: 'Témoignage suivant', goTo: 'Afficher le témoignage' },
+  faq: { eyebrow: 'Questions fréquentes', title: 'On vous dit tout.', subtitle: 'Les réponses aux questions que vous vous posez avant de vous lancer.', directCta: 'Poser une autre question' },
+  contact: {
+    eyebrow: '30 minutes offertes · En visio', title: 'Votre idée mérite un beau départ.', subtitle: 'Dites-nous ce que vous imaginez. On s’occupe du reste.',
+    reassurance: ['Un devis gratuit, sans engagement', 'Une réponse sous 24 h ouvrées', 'Un vrai échange, avec les personnes qui créent'],
+    formTitle: 'Parlons de votre projet.', formSubtitle: '1 minute pour nous en dire un peu plus.',
+    fields: { name: 'Nom complet', namePlaceholder: 'Camille Laurent', email: 'Adresse e-mail', emailPlaceholder: 'camille@entreprise.fr', phone: 'Téléphone / WhatsApp', phonePlaceholder: 'Votre numéro', phoneOptional: 'facultatif', need: 'Votre besoin', needPlaceholder: 'Sélectionnez votre projet', budget: 'Budget estimatif', budgetPlaceholder: 'Sélectionnez une fourchette', message: 'Votre message', messagePlaceholder: 'Votre activité, votre idée, votre calendrier…' },
+    needOptions: ['Pack Lancement — Site vitrine', 'Pack Digital PME — Site complet ou e-commerce', 'Pack Application — Application web sur mesure', 'Design UI/UX, identité ou design system', 'Contenu, rédaction & référencement (SEO)', 'Conseil, formation ou renfort agence', 'Autre besoin'],
+    budgetOptions: ['Moins de 1 000 €', '1 000 € – 2 500 €', '2 500 € – 5 000 €', 'Plus de 5 000 €', 'À définir ensemble'],
+    submit: 'Envoyer ma demande', submitting: 'Envoi en cours…', privacyNote: 'Vos données restent entre nous. Aucun spam, jamais.', successTitle: 'Merci, votre message est bien enregistré.', successMessage: 'L’équipe Noovy vous répond sous 24 heures ouvrées à l’adresse indiquée.', previewSuccessNote: 'Votre brief est prêt à être envoyé par e-mail ou WhatsApp.', sendAnother: 'Envoyer un autre message', errorGeneric: 'L’envoi n’a pas abouti. Réessayez ou écrivez-nous directement par e-mail ou WhatsApp.',
+    errors: { nameRequired: 'Veuillez indiquer votre nom.', emailInvalid: 'Veuillez saisir une adresse e-mail valide.', needRequired: 'Choisissez le besoin qui correspond le mieux.', budgetRequired: 'Veuillez indiquer une fourchette de budget.', messageRequired: 'Décrivez votre projet en 15 caractères minimum.' },
+  },
+  footer: { description: 'Studio digital indépendant à Antananarivo. Des idées ambitieuses, du design singulier et du code qui tient la route.', navigationTitle: 'Navigation', offersTitle: 'Offres & expertises', contactTitle: 'Studio', legalNotice: 'Mentions légales', privacyPolicy: 'Confidentialité', rights: 'Tous droits réservés.', madeIn: 'Conçu et développé à Antananarivo, Madagascar.' },
+  whatsapp: { ariaLabel: 'Discuter avec Noovy sur WhatsApp', tooltip: 'Écrire sur WhatsApp' },
+};
