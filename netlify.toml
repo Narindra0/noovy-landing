@@ -48,7 +48,7 @@
   to = "/.netlify/functions/content"
   status = 200
 
-# API d'administration du contenu (lecture / écriture du Google Sheet)
+# API d'administration du contenu (lecture / écriture du bin JSONBin)
 [[redirects]]
   from = "/api/admin"
   to = "/.netlify/functions/admin"

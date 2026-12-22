@@ -1,8 +1,10 @@
 /**
- * Chargement, validation et cache du contenu distant (Google Apps Script / JSON).
+ * Chargement, validation et cache du contenu distant (bin JSONBin.io).
  * Module partagé entre la fonction Netlify et le serveur de développement Vite.
  * Aucune donnée d'exemple : le repli est un contenu vide.
  */
+
+import { binHeaders, readBinUrl, unwrapBin } from './jsonbin.mjs';
 
 export const CACHE_TTL_MS = 5 * 60 * 1000;
 export const FETCH_TIMEOUT_MS = 8000;
@@ -262,7 +264,8 @@ export function normalizeContent(raw) {
  * - Erreur : renvoie la dernière version valide, sinon le JSON de secours vide.
  */
 export function createContentLoader({
-  getUrl,
+  getBinId,
+  getMasterKey,
   ttlMs = CACHE_TTL_MS,
   timeoutMs = FETCH_TIMEOUT_MS,
   now = () => Date.now(),
@@ -276,8 +279,9 @@ export function createContentLoader({
     if (cache && current - cache.at < ttlMs) {
       return { data: cache.data, source: 'cache' };
     }
-    const url = String(getUrl?.() ?? '').trim();
-    if (!url) {
+    const binId = String(getBinId?.() ?? '').trim();
+    const masterKey = String(getMasterKey?.() ?? '').trim();
+    if (!binId || !masterKey) {
       return { data: lastValid ?? FALLBACK_CONTENT, source: 'fallback' };
     }
     try {
@@ -285,16 +289,17 @@ export function createContentLoader({
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       let response;
       try {
-        response = await fetchImpl(url, {
+        response = await fetchImpl(readBinUrl(binId), {
+          method: 'GET',
           redirect: 'follow',
-          headers: { Accept: 'application/json' },
+          headers: binHeaders(masterKey, { 'X-Bin-Meta': 'false' }),
           signal: controller.signal,
         });
       } finally {
         clearTimeout(timer);
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const raw = await response.json();
+      const raw = unwrapBin(await response.json());
       const data = normalizeContent(raw);
       cache = { data, at: current };
       lastValid = data;

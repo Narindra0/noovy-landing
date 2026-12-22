@@ -239,7 +239,7 @@ function describeError(status: number, data: { error?: string; detail?: string }
   }
   if (data?.error === 'invalid_json') return 'Le contenu envoyé est invalide.';
   if (data?.error === 'upstream_error') {
-    return `Le Google Sheet n’a pas accepté l’écriture. Détail : ${data.detail || 'réponse invalide'}. Vérifiez que le script Apps Script contient bien doPost et que le jeton est identique.`;
+    return `JSONBin n’a pas accepté l’écriture. Détail : ${data.detail || 'réponse invalide'}. Vérifiez les variables JSONBIN_BIN_ID et JSONBIN_MASTER_KEY, puis réessayez.`;
   }
   return `Erreur ${status}${data?.detail ? ` : ${data.detail}` : ''}.`;
 }
@@ -365,7 +365,7 @@ export function AdminPage() {
   };
 
   const removeRow = (section: SectionKey, index: number) => {
-    if (!window.confirm('Supprimer cette ligne ? Elle sera retirée du Google Sheet à l’enregistrement.')) return;
+    if (!window.confirm('Supprimer cette ligne ? Elle sera retirée du contenu enregistré.')) return;
     setContent((prev) => (prev ? { ...prev, [section]: prev[section].filter((_, i) => i !== index) } : prev));
     setNotice('');
   };
@@ -436,7 +436,7 @@ export function AdminPage() {
       const next = toContent(data.content);
       setContent(next);
       setSavedJson(JSON.stringify(next));
-      setNotice('Enregistré dans le Google Sheet. Le site affiche les changements sous 5 minutes au maximum.');
+      setNotice('Enregistré. Le site affiche les changements sous 5 minutes au maximum.');
     } catch {
       setError('Impossible de joindre le serveur.');
     } finally {
@@ -445,7 +445,7 @@ export function AdminPage() {
   };
 
   const handleReload = () => {
-    if (dirty && !window.confirm('Recharger depuis le Sheet ? Les modifications non enregistrées seront perdues.')) return;
+    if (dirty && !window.confirm('Recharger depuis JSONBin ? Les modifications non enregistrées seront perdues.')) return;
     if (token) load(token);
   };
 
@@ -510,7 +510,7 @@ export function AdminPage() {
             <div className="mb-1 text-xs font-semibold uppercase tracking-widest text-accent-indigo">Administration</div>
             <h1 className="font-display text-2xl font-semibold sm:text-3xl">Contenu du site</h1>
             <p className="mt-1 text-sm text-muted">
-              Les modifications sont enregistrées dans le Google Sheet. Le site les affiche sous 5 minutes au maximum.
+              Les modifications sont enregistrées dans JSONBin. Le site les affiche sous 5 minutes au maximum.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -761,7 +761,7 @@ export function AdminPage() {
                       return (
                         <div key={key}>
                           <label htmlFor={id} className="mb-1 block text-xs font-medium text-muted">
-                            {key} <span className="font-normal">(colonne du Sheet)</span>
+                            {key} <span className="font-normal">(champ du JSON)</span>
                           </label>
                           <input
                             id={id}
@@ -792,7 +792,7 @@ export function AdminPage() {
 
         <footer className="mt-10 border-t border-line pt-4 text-xs text-muted">
           <p>
-            Les champs vides ne sont pas affichés sur le site. Une ligne non publiée reste dans le Sheet mais
+            Les champs vides ne sont pas affichés sur le site. Une ligne non publiée reste enregistrée mais
             n’apparaît pas sur le site.
           </p>
         </footer>

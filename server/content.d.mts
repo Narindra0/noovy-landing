@@ -18,7 +18,8 @@ export interface ContentLoader {
   reset: () => void;
 }
 export function createContentLoader(options: {
-  getUrl?: () => string | undefined;
+  getBinId?: () => string | undefined;
+  getMasterKey?: () => string | undefined;
   ttlMs?: number;
   timeoutMs?: number;
   now?: () => number;

@@ -2,11 +2,11 @@ import { createContentLoader } from '../../server/content.mjs';
 
 /**
  * Fonction Netlify : GET /api/content
- * Récupère le JSON distant (CONTENT_URL), suit les redirections,
- * valide les champs et met en cache 5 minutes.
+ * Récupère le JSON du bin JSONBin, valide les champs et met en cache 5 minutes.
  */
 const getContent = createContentLoader({
-  getUrl: () => process.env.CONTENT_URL,
+  getBinId: () => process.env.JSONBIN_BIN_ID,
+  getMasterKey: () => process.env.JSONBIN_MASTER_KEY,
 });
 
 export default async () => {

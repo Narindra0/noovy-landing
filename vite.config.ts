@@ -1,8 +1,9 @@
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { createAdmin } from "./server/admin.mjs";
 import { createContentLoader } from "./server/content.mjs";
@@ -10,10 +11,44 @@ import { createContentLoader } from "./server/content.mjs";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+/**
+ * Lecture brute d'un fichier .env, sans expansion des `$`.
+ * Les clés JSONBin commencent par `$2a$10$…` : l'expansion de loadEnv les tronque.
+ */
+function readRawEnvFile(file: string): Record<string, string> {
+  try {
+    const out: Record<string, string> = {};
+    for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
+      const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+      if (!match) continue;
+      let value = match[2].trim();
+      if (
+        value.length >= 2 &&
+        ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))
+      ) {
+        value = value.slice(1, -1);
+      }
+      out[match[1]] = value;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Variables serveur lues dans .env / .env.local / .env.[mode] / .env.[mode].local. */
+function readServerEnv(mode: string): Record<string, string> {
+  const merged: Record<string, string> = {};
+  for (const file of [".env", ".env.local", `.env.${mode}`, `.env.${mode}.local`]) {
+    Object.assign(merged, readRawEnvFile(path.resolve(__dirname, file)));
+  }
+  return merged;
+}
+
 interface ApiEnv {
-  contentUrl: string;
+  binId: string;
+  masterKey: string;
   adminToken: string;
-  writeToken: string;
 }
 
 /**
@@ -21,14 +56,15 @@ interface ApiEnv {
  * - GET /api/content : même logique que la fonction Netlify (redirections suivies, validation, cache 5 min, repli).
  * - /api/admin : lecture et écriture du contenu distant (protégé par ADMIN_TOKEN).
  */
-function contentApiPlugin({ contentUrl, adminToken, writeToken }: ApiEnv): Plugin {
+function contentApiPlugin({ binId, masterKey, adminToken }: ApiEnv): Plugin {
   const getContent = createContentLoader({
-    getUrl: () => process.env.CONTENT_URL || contentUrl,
+    getBinId: () => process.env.JSONBIN_BIN_ID || binId,
+    getMasterKey: () => process.env.JSONBIN_MASTER_KEY || masterKey,
   });
   const admin = createAdmin({
-    getUrl: () => process.env.CONTENT_URL || contentUrl,
+    getBinId: () => process.env.JSONBIN_BIN_ID || binId,
+    getMasterKey: () => process.env.JSONBIN_MASTER_KEY || masterKey,
     getToken: () => process.env.ADMIN_TOKEN || adminToken,
-    getWriteToken: () => process.env.SHEET_WRITE_TOKEN || writeToken || process.env.ADMIN_TOKEN || adminToken,
   });
 
   const contentMiddleware = (req: { url?: string }, res: any, next: () => void) => {
@@ -96,12 +132,12 @@ function contentApiPlugin({ contentUrl, adminToken, writeToken }: ApiEnv): Plugi
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
-  const contentUrl = env.CONTENT_URL || process.env.CONTENT_URL || "";
+  const env = readServerEnv(mode);
+  const binId = env.JSONBIN_BIN_ID || process.env.JSONBIN_BIN_ID || "";
+  const masterKey = env.JSONBIN_MASTER_KEY || process.env.JSONBIN_MASTER_KEY || "";
   const adminToken = env.ADMIN_TOKEN || process.env.ADMIN_TOKEN || "";
-  const writeToken = env.SHEET_WRITE_TOKEN || process.env.SHEET_WRITE_TOKEN || "";
   return {
-    plugins: [react(), tailwindcss(), viteSingleFile(), contentApiPlugin({ contentUrl, adminToken, writeToken })],
+    plugins: [react(), tailwindcss(), viteSingleFile(), contentApiPlugin({ binId, masterKey, adminToken })],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "src"),

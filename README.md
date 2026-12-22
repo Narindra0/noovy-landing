@@ -72,7 +72,7 @@ netlify.toml                      # Build, cache, en-têtes et redirection SPA
 
 ## Modifier les contenus
 
-- **Contenu distant** (réglages, projets, équipe, témoignages, offres, chiffres clés) : URL JSON dans la variable d’environnement `CONTENT_URL`. Le site la lit via `/api/content` : fonction Netlify `netlify/functions/content.mjs` en production, middleware Vite en local (`server/content.mjs`). Cache mémoire de 5 minutes, validation des champs, sections vides masquées, texte brut uniquement (aucun HTML injecté). En cas d’erreur : dernière version valide, sinon JSON de secours vide (`src/data/fallback-content.json`).
+- **Contenu distant** (réglages, projets, équipe, témoignages, offres, chiffres clés) : stocké dans un bin privé [JSONBin.io](https://jsonbin.io) identifié par `JSONBIN_BIN_ID` et lu avec `JSONBIN_MASTER_KEY` (variables serveur). Le site le lit via `/api/content` : fonction Netlify `netlify/functions/content.mjs` en production, middleware Vite en local (`server/content.mjs`). Cache mémoire de 5 minutes, validation des champs, sections vides masquées, texte brut uniquement (aucun HTML injecté). En cas d’erreur : dernière version valide, sinon JSON de secours vide (`src/data/fallback-content.json`).
 - Textes et CTA : `src/i18n/fr.ts`
 - Services : `src/data/fr/services.ts`
 - Méthode : `src/data/fr/method.ts`
@@ -82,43 +82,26 @@ netlify.toml                      # Build, cache, en-têtes et redirection SPA
 
 ## Administration (`/admin`)
 
-La page `/admin` du site permet de modifier les contenus distants sans ouvrir le Google Sheet : réglages, offres, projets, équipe, témoignages et chiffres clés. Elle lit et écrit via `/api/admin` : fonction Netlify `netlify/functions/admin.mjs` en production, middleware Vite en local (`server/admin.mjs`).
+La page `/admin` du site permet de modifier le contenu distant : réglages, offres, projets, équipe, témoignages et chiffres clés. Elle lit et écrit via `/api/admin` : fonction Netlify `netlify/functions/admin.mjs` en production, middleware Vite en local (`server/admin.mjs`).
 
+- `JSONBIN_BIN_ID` (variable serveur, sans préfixe `VITE_`) : identifiant du bin JSONBin.io.
+- `JSONBIN_MASTER_KEY` (variable serveur, sans préfixe `VITE_`) : clé maître JSONBin.io (en-tête `X-Master-Key`). Ne jamais la mettre dans une variable `VITE_`.
 - `ADMIN_TOKEN` (variable serveur, sans préfixe `VITE_`) : jeton à saisir sur `/admin`. Sans cette variable, `/admin` répond « administration non configurée ».
-- `SHEET_WRITE_TOKEN` (facultatif) : jeton envoyé au script Google Apps Script. Si vide, `ADMIN_TOKEN` est utilisé.
-- Chaque écriture envoie au script `POST { "token": "…", "content": { settings, projects, team, testimonials, offers, stats } }`, et attend une réponse JSON `{ "ok": true }`. Le script Apps Script doit donc exposer une fonction `doPost(e)` qui vérifie le jeton puis réécrit les feuilles.
+- Lecture : `GET https://api.jsonbin.io/v3/b/{BIN_ID}/latest` avec les en-têtes `X-Master-Key` et `X-Bin-Meta: false`.
+- Écriture : `PUT https://api.jsonbin.io/v3/b/{BIN_ID}` avec l’en-tête `X-Master-Key` et le corps JSON complet `{ settings, projects, team, testimonials, offers, stats }`. Le contenu est validé et nettoyé avant l’envoi.
 - Le site affiche les changements après expiration du cache (5 minutes au maximum).
-- Après une modification du script Apps Script, redéployez-le en « Nouvelle version » pour garder la même URL. Si l'URL change, mettez à jour `CONTENT_URL` dans Netlify puis relancez un déploiement.
 
-Exemple minimal côté Apps Script :
+Créer le bin une fois (privé par défaut, 100 Ko maximum sur l’offre gratuite) :
 
-```js
-const WRITE_TOKEN = 'meme-jeton-que-SHEET_WRITE_TOKEN';
-const SECTIONS = ['settings', 'projects', 'team', 'testimonials', 'offers', 'stats'];
-
-function jsonResponse(payload) {
-  return ContentService.createTextOutput(JSON.stringify(payload))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  try {
-    const body = JSON.parse(e.postData.contents);
-    if (body.token !== WRITE_TOKEN) return jsonResponse({ ok: false, error: 'unauthorized' });
-    const content = body.content || {};
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    SECTIONS.forEach(function (section) {
-      const rows = Array.isArray(content[section]) ? content[section] : [];
-      const sheet = ss.getSheetByName(section) || ss.insertSheet(section);
-      sheet.clearContents();
-      // Adaptez l'écriture à la disposition de vos feuilles.
-    });
-    return jsonResponse({ ok: true });
-  } catch (error) {
-    return jsonResponse({ ok: false, error: String(error) });
-  }
-}
+```bash
+curl -X POST https://api.jsonbin.io/v3/b \
+  -H "Content-Type: application/json" \
+  -H "X-Master-Key: $JSONBIN_MASTER_KEY" \
+  -H "X-Bin-Private: true" \
+  -d '{"settings":[],"projects":[],"team":[],"testimonials":[],"offers":[],"stats":[]}'
 ```
+
+La réponse contient `metadata.id` : c’est la valeur de `JSONBIN_BIN_ID`. Pour reprendre le contenu actuel, copiez le JSON de l’ancien Google Sheet dans le bin (même format à 6 listes).
 
 ## Design system
 
@@ -137,7 +120,7 @@ Le thème sombre utilise des surfaces dérivées de l’encre. Les boutons corai
 2. Build command : `npm run build` ; publish directory : `dist`.
 3. Activer la détection des formulaires dans Netlify Forms.
 4. Configurer une notification e-mail dans Forms → Form notifications.
-5. Ajouter la variable d’environnement `CONTENT_URL` (sans préfixe `VITE_`) avec l’URL du JSON distant, puis éventuellement `VITE_WHATSAPP_NUMBER`, `VITE_SITE_URL` et `VITE_CONTACT_EMAIL`.
+5. Ajouter les variables d’environnement `JSONBIN_BIN_ID`, `JSONBIN_MASTER_KEY` et `ADMIN_TOKEN` (sans préfixe `VITE_`), puis éventuellement `VITE_WHATSAPP_NUMBER`, `VITE_SITE_URL` et `VITE_CONTACT_EMAIL`.
 6. Renseigner les informations confirmées dans `src/config/site.ts` ou via les variables `VITE_*` (téléphone, e-mail, adresse, NIF/STAT/RCS, forme juridique, réseaux). Tant qu’un champ est vide, il ne s’affiche pas.
 7. Compléter les conditions de prestation dans `src/pages/LegalPages.tsx`, puis passer `published` à `true` dans `src/config/legalPages.ts`.
 8. Quand le domaine est confirmé, ajouter les balises canonical/og:url/og:image dans `index.html` et recréer `public/sitemap.xml`.

@@ -1,8 +1,10 @@
 /**
- * Administration du contenu : lecture brute du JSON distant et écriture via
- * le script Apps Script (doPost). Authentification par jeton partagé.
+ * Administration du contenu : lecture brute du JSON JSONBin et écriture par
+ * remplacement complet du bin. Authentification par jeton partagé.
  * Module partagé entre la fonction Netlify et le middleware Vite local.
  */
+
+import { binHeaders, readBinUrl, unwrapBin, writeBinUrl } from './jsonbin.mjs';
 
 export const CONTENT_SECTIONS = ['settings', 'projects', 'team', 'testimonials', 'offers', 'stats'];
 export const ADMIN_TIMEOUT_MS = 15000;
@@ -67,71 +69,71 @@ const jsonResponse = (status, payload) =>
     },
   });
 
+/** Extrait un message d'erreur lisible depuis une réponse JSONBin. */
+async function binError(response) {
+  let detail = '';
+  try {
+    const text = await response.text();
+    try {
+      const payload = JSON.parse(text);
+      detail = payload?.message || payload?.error || '';
+      if (typeof detail !== 'string') detail = '';
+    } catch {
+      detail = text.replace(/\s+/g, ' ').trim().slice(0, 160);
+    }
+  } catch {
+    detail = '';
+  }
+  return `JSONBin HTTP ${response.status}${detail ? ` — ${detail}` : ''}`;
+}
+
 /**
  * Client d'administration.
  * @param {object} options
- * @param {() => string | undefined} options.getUrl URL JSON (CONTENT_URL)
+ * @param {() => string | undefined} options.getBinId Identifiant du bin (JSONBIN_BIN_ID)
+ * @param {() => string | undefined} options.getMasterKey Clé maître JSONBin (JSONBIN_MASTER_KEY)
  * @param {() => string | undefined} options.getToken Jeton d'accès à l'interface (ADMIN_TOKEN)
- * @param {() => string | undefined} [options.getWriteToken] Jeton envoyé au script (SHEET_WRITE_TOKEN, sinon ADMIN_TOKEN)
  * @param {typeof fetch} [options.fetchImpl]
  */
 export function createAdmin({
-  getUrl,
+  getBinId,
+  getMasterKey,
   getToken,
-  getWriteToken,
   fetchImpl = (...args) => fetch(...args),
 } = {}) {
-  const writeToken = () => String(getWriteToken?.() || getToken?.() || '');
-
-  async function fetchRemote(method, body) {
-    const url = String(getUrl?.() || '').trim();
-    if (!url) throw new Error('CONTENT_URL manquante');
+  async function fetchBin(url, init) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), ADMIN_TIMEOUT_MS);
     try {
-      return await fetchImpl(url, {
-        method,
-        redirect: 'follow',
-        headers: { Accept: 'application/json', 'Content-Type': 'text/plain;charset=utf-8' },
-        body,
-        signal: controller.signal,
-      });
+      return await fetchImpl(url, { redirect: 'follow', ...init, signal: controller.signal });
     } finally {
       clearTimeout(timer);
     }
   }
 
   async function readRaw() {
-    const response = await fetchRemote('GET');
-    if (!response.ok) {
-      let snippet = '';
-      try {
-        snippet = (await response.text()).replace(/\s+/g, ' ').trim().slice(0, 160);
-      } catch {
-        snippet = '';
-      }
-      throw new Error(`HTTP ${response.status}${snippet ? ` — ${snippet}` : ''}`);
+    const response = await fetchBin(readBinUrl(getBinId?.()), {
+      method: 'GET',
+      headers: binHeaders(getMasterKey?.(), { 'X-Bin-Meta': 'false' }),
+    });
+    if (!response.ok) throw new Error(await binError(response));
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error('JSONBin a renvoyé une réponse invalide');
     }
-    const raw = await response.json();
-    return sanitizeRawContent(raw);
+    return sanitizeRawContent(unwrapBin(payload));
   }
 
   async function writeRaw(content) {
     const sanitized = sanitizeRawContent(content);
-    const response = await fetchRemote(
-      'POST',
-      JSON.stringify({ token: writeToken(), content: sanitized }),
-    );
-    let payload = null;
-    try {
-      payload = await response.json();
-    } catch {
-      payload = null;
-    }
-    if (!response.ok || !payload || payload.ok !== true) {
-      const reason = payload && typeof payload.error === 'string' ? payload.error : `HTTP ${response.status}`;
-      throw new Error(reason);
-    }
+    const response = await fetchBin(writeBinUrl(getBinId?.()), {
+      method: 'PUT',
+      headers: binHeaders(getMasterKey?.(), { 'Content-Type': 'application/json' }),
+      body: JSON.stringify(sanitized),
+    });
+    if (!response.ok) throw new Error(await binError(response));
     return sanitized;
   }
 

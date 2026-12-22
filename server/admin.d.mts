@@ -8,8 +8,8 @@ export interface AdminClient {
   writeRaw: (content: unknown) => Promise<Record<string, Record<string, unknown>[]>>;
 }
 export function createAdmin(options: {
-  getUrl?: () => string | undefined;
+  getBinId?: () => string | undefined;
+  getMasterKey?: () => string | undefined;
   getToken?: () => string | undefined;
-  getWriteToken?: () => string | undefined;
   fetchImpl?: typeof fetch;
 }): AdminClient;
